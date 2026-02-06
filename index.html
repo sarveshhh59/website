@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Special Question 💕</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Press Start 2P', cursive;
+            background: linear-gradient(45deg, #ff9a9e 0%, #fad0c4 99%, #fad0c4 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.5s ease, visibility 0.5s ease;
+        }
+
+        .screen.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Welcome Screen */
+        .greeting {
+            font-size: 3.5rem;
+            color: #ff1493;
+            text-shadow: 4px 4px 0px #fff, 8px 8px 0px #ffb6c1;
+            animation: bounce 1s infinite;
+            text-align: center;
+            padding: 0 20px;
+        }
+
+        .emoji-container {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+        }
+
+        .emoji {
+            position: absolute;
+            font-size: 3rem;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(10deg); }
+        }
+
+        /* Question Screen */
+        .question {
+            font-size: 2rem;
+            color: #ff1493;
+            text-shadow: 3px 3px 0px #fff;
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 0 20px;
+            line-height: 1.5;
+        }
+
+        .button-container {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .btn {
+            font-family: 'Press Start 2P', cursive;
+            font-size: 1.5rem;
+            padding: 20px 40px;
+            border: 4px solid #fff;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 5px 5px 0px rgba(0,0,0,0.2);
+            text-transform: uppercase;
+        }
+
+        #yes-btn {
+            background: #00ff00;
+            color: #fff;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+            transform-origin: center;
+        }
+
+        #yes-btn:hover {
+            box-shadow: 7px 7px 0px rgba(0,0,0,0.3);
+        }
+
+        #no-btn {
+            background: #ff4444;
+            color: #fff;
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.3);
+        }
+
+        /* Options Screen */
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+            padding: 0 20px;
+            max-width: 600px;
+            width: 100%;
+        }
+
+        .option-card {
+            background: #fff;
+            border: 4px solid #ff1493;
+            border-radius: 15px;
+            padding: 25px 30px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 5px 5px 0px rgba(255, 20, 147, 0.3);
+        }
+
+        .option-card:hover {
+            transform: translateY(-5px) scale(1.02);
+            box-shadow: 8px 8px 0px rgba(255, 20, 147, 0.5);
+            background: #fff5f8;
+        }
+
+        .option-number {
+            font-size: 3rem;
+            color: #ff1493;
+            text-shadow: 2px 2px 0px #ffb6c1;
+            min-width: 60px;
+        }
+
+        .option-text {
+            font-size: 1rem;
+            color: #ff1493;
+            line-height: 1.6;
+            text-align: left;
+        }
+
+        /* Calendar Screen */
+        .calendar {
+            background: #fff;
+            border: 6px solid #ff1493;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 8px 8px 0px rgba(255, 20, 147, 0.4);
+            max-width: 500px;
+        }
+
+        .calendar-header {
+            font-size: 1.5rem;
+            color: #ff1493;
+            text-align: center;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 0px #ffb6c1;
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 10px;
+        }
+
+        .day-header {
+            font-size: 0.7rem;
+            color: #ff1493;
+            text-align: center;
+            padding: 10px;
+            font-weight: bold;
+        }
+
+        .date-box {
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2rem;
+            color: #ccc;
+            border: 3px solid #f0f0f0;
+            border-radius: 8px;
+        }
+
+        .date-box.selectable {
+            color: #ff1493;
+            border: 3px solid #ff1493;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #fff;
+        }
+
+        .date-box.selectable:hover {
+            background: #ff1493;
+            color: #fff;
+            transform: scale(1.1);
+            box-shadow: 3px 3px 0px rgba(255, 20, 147, 0.5);
+        }
+
+        .date-box.selected {
+            background: #00ff00;
+            color: #fff;
+            border-color: #00ff00;
+            transform: scale(1.1);
+        }
+
+        /* Celebration Screen */
+        .celebration-emoji {
+            font-size: 5rem;
+            animation: celebrate 0.8s ease-in-out infinite;
+            text-align: center;
+        }
+
+        @keyframes celebrate {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.2) rotate(-10deg); }
+            75% { transform: scale(1.2) rotate(10deg); }
+        }
+
+        /* Goodbye Screen */
+        .goodbye-message {
+            font-size: 1.3rem;
+            color: #ff1493;
+            text-shadow: 3px 3px 0px #fff;
+            text-align: center;
+            line-height: 1.8;
+            padding: 0 30px;
+            max-width: 600px;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .greeting {
+                font-size: 1.8rem;
+                text-shadow: 3px 3px 0px #fff, 6px 6px 0px #ffb6c1;
+            }
+            
+            .question {
+                font-size: 1rem;
+                margin-bottom: 30px;
+            }
+            
+            .btn {
+                font-size: 0.8rem;
+                padding: 12px 20px;
+            }
+
+            .button-container {
+                gap: 15px;
+            }
+            
+            .emoji {
+                font-size: 1.5rem;
+            }
+
+            .option-card {
+                padding: 15px 20px;
+                gap: 15px;
+            }
+
+            .option-number {
+                font-size: 1.8rem;
+                min-width: 35px;
+            }
+
+            .option-text {
+                font-size: 0.65rem;
+                line-height: 1.4;
+            }
+
+            .calendar {
+                padding: 15px;
+                max-width: 320px;
+                border: 4px solid #ff1493;
+            }
+
+            .calendar-header {
+                font-size: 0.9rem;
+                margin-bottom: 15px;
+            }
+
+            .day-header {
+                font-size: 0.45rem;
+                padding: 5px 2px;
+            }
+
+            .date-box {
+                font-size: 0.8rem;
+                border: 2px solid #f0f0f0;
+            }
+
+            .date-box.selectable {
+                border: 2px solid #ff1493;
+            }
+
+            .celebration-emoji {
+                font-size: 3.5rem;
+            }
+
+            .goodbye-message {
+                font-size: 0.75rem;
+                padding: 0 20px;
+                line-height: 1.6;
+            }
+        }
+
+        /* Tablet and small laptop view */
+        @media (min-width: 769px) and (max-width: 1024px) {
+            .greeting {
+                font-size: 3rem;
+            }
+            
+            .question {
+                font-size: 1.8rem;
+            }
+            
+            .btn {
+                font-size: 1.3rem;
+                padding: 18px 35px;
+            }
+
+            .option-card {
+                padding: 22px 28px;
+            }
+
+            .option-number {
+                font-size: 2.5rem;
+            }
+
+            .option-text {
+                font-size: 0.9rem;
+            }
+
+            .calendar {
+                max-width: 450px;
+            }
+
+            .calendar-header {
+                font-size: 1.3rem;
+            }
+
+            .celebration-emoji {
+                font-size: 4.5rem;
+            }
+
+            .goodbye-message {
+                font-size: 1.1rem;
+            }
+        }
+
+        /* Large laptop/desktop view */
+        @media (min-width: 1025px) {
+            .greeting {
+                font-size: 4rem;
+                text-shadow: 5px 5px 0px #fff, 10px 10px 0px #ffb6c1;
+            }
+            
+            .question {
+                font-size: 2.2rem;
+                margin-bottom: 60px;
+            }
+            
+            .btn {
+                font-size: 1.6rem;
+                padding: 22px 45px;
+            }
+
+            .button-container {
+                gap: 40px;
+            }
+
+            .emoji {
+                font-size: 3.5rem;
+            }
+
+            .option-card {
+                padding: 30px 35px;
+                max-width: 650px;
+            }
+
+            .option-number {
+                font-size: 3.5rem;
+                min-width: 70px;
+            }
+
+            .option-text {
+                font-size: 1.1rem;
+            }
+
+            .calendar {
+                max-width: 550px;
+                padding: 35px;
+            }
+
+            .calendar-header {
+                font-size: 1.7rem;
+            }
+
+            .day-header {
+                font-size: 0.8rem;
+                padding: 12px;
+            }
+
+            .date-box {
+                font-size: 1.4rem;
+            }
+
+            .celebration-emoji {
+                font-size: 6rem;
+            }
+
+            .goodbye-message {
+                font-size: 1.5rem;
+                max-width: 700px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Welcome Screen -->
+    <div id="welcome-screen" class="screen active">
+        <div class="emoji-container">
+            <span class="emoji" style="top: 10%; left: 10%;">💕</span>
+            <span class="emoji" style="top: 20%; right: 15%; animation-delay: 0.5s;">✨</span>
+            <span class="emoji" style="bottom: 15%; left: 20%; animation-delay: 1s;">💖</span>
+            <span class="emoji" style="bottom: 25%; right: 10%; animation-delay: 1.5s;">🌟</span>
+            <span class="emoji" style="top: 50%; left: 5%; animation-delay: 0.8s;">💝</span>
+            <span class="emoji" style="top: 60%; right: 8%; animation-delay: 1.2s;">🎀</span>
+        </div>
+        <h1 class="greeting">HELLOOO<br>SHAINA!!</h1>
+    </div>
+
+    <!-- Question Screen -->
+    <div id="question-screen" class="screen">
+        <h2 class="question">WOULD YOU LIKE TO<br>GO ON A DATE<br>WITH ME?</h2>
+        <div class="button-container">
+            <button id="yes-btn" class="btn">YES</button>
+            <button id="no-btn" class="btn">NO</button>
+        </div>
+    </div>
+
+    <!-- Date Options Screen -->
+    <div id="options-screen" class="screen">
+        <h2 class="question" style="font-size: 1.5rem; margin-bottom: 40px;">WHERE SHOULD<br>WE GO? 💭</h2>
+        <div class="options-container">
+            <div class="option-card" data-option="0">
+                <div class="option-number">1</div>
+                <div class="option-text">MARINES,<br>MCDONALDS<br>AND LOTS OF YAP</div>
+            </div>
+            <div class="option-card" data-option="1">
+                <div class="option-number">2</div>
+                <div class="option-text">BANDRA KEBABS<br>AND ALSO<br>LOT OF YAPS</div>
+            </div>
+            <div class="option-card" data-option="2">
+                <div class="option-number">3</div>
+                <div class="option-text">YOU DECIDE<br>WHERE TO GO :)</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendar Screen -->
+    <div id="calendar-screen" class="screen">
+        <h2 class="question" style="font-size: 1.3rem; margin-bottom: 30px;">PICK A DATE! 📅</h2>
+        <div class="calendar">
+            <div class="calendar-header">FEBRUARY 2026</div>
+            <div class="calendar-grid">
+                <div class="day-header">SUN</div>
+                <div class="day-header">MON</div>
+                <div class="day-header">TUE</div>
+                <div class="day-header">WED</div>
+                <div class="day-header">THU</div>
+                <div class="day-header">FRI</div>
+                <div class="day-header">SAT</div>
+                
+                <div class="date-box"></div>
+                <div class="date-box selectable" data-date="9">9</div>
+                <div class="date-box selectable" data-date="10">10</div>
+                <div class="date-box selectable" data-date="11">11</div>
+                <div class="date-box selectable" data-date="12">12</div>
+                <div class="date-box selectable" data-date="13">13</div>
+                <div class="date-box selectable" data-date="14">14</div>
+                
+                <div class="date-box selectable" data-date="15">15</div>
+                <div class="date-box selectable" data-date="16">16</div>
+                <div class="date-box selectable" data-date="17">17</div>
+                <div class="date-box selectable" data-date="18">18</div>
+                <div class="date-box selectable" data-date="19">19</div>
+                <div class="date-box selectable" data-date="20">20</div>
+                <div class="date-box selectable" data-date="21">21</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Celebration Screen -->
+    <div id="celebration-screen" class="screen">
+        <div class="celebration-emoji">🎉 YAYYYY!! 🎉</div>
+    </div>
+
+    <!-- Goodbye Screen -->
+    <div id="goodbye-screen" class="screen">
+        <div class="goodbye-message">
+            PLEASE LEMME KNOW<br>
+            WHAT DATE AND<br>
+            WHAT TIME DID YOU<br>
+            CHOOSE CAUSE ADDING<br>
+            THE DATABASE WAS A<br>
+            BIG PROCESS :/<br><br>
+            BYEE BYEE!! 👋
+        </div>
+    </div>
+
+    <script>
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const questionScreen = document.getElementById('question-screen');
+        const optionsScreen = document.getElementById('options-screen');
+        const calendarScreen = document.getElementById('calendar-screen');
+        const celebrationScreen = document.getElementById('celebration-screen');
+        const goodbyeScreen = document.getElementById('goodbye-screen');
+        const yesBtn = document.getElementById('yes-btn');
+        const noBtn = document.getElementById('no-btn');
+        
+        let yesBtnScale = 1;
+        let selectedPlace = '';
+        let selectedDate = '';
+
+        // Transition from welcome to question screen after 2.5 seconds
+        setTimeout(() => {
+            welcomeScreen.classList.remove('active');
+            setTimeout(() => {
+                questionScreen.classList.add('active');
+            }, 500);
+        }, 2500);
+
+        // Make YES button grow when hovering over NO button
+        noBtn.addEventListener('mouseenter', () => {
+            yesBtnScale += 0.3;
+            yesBtn.style.transform = `scale(${yesBtnScale})`;
+        });
+
+        // Make YES button grow even more when clicking NO button
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            yesBtnScale += 0.5;
+            yesBtn.style.transform = `scale(${yesBtnScale})`;
+        });
+
+        // When YES is clicked, show options screen
+        yesBtn.addEventListener('click', () => {
+            questionScreen.classList.remove('active');
+            setTimeout(() => {
+                optionsScreen.classList.add('active');
+            }, 500);
+        });
+
+        // Handle option card clicks
+        const optionCards = document.querySelectorAll('.option-card');
+        const options = [
+            'Marines, McDonalds and lots of yap',
+            'Bandra kebabs and also lot of yaps',
+            'You decide where we go'
+        ];
+
+        optionCards.forEach((card) => {
+            card.addEventListener('click', () => {
+                const optionIndex = parseInt(card.getAttribute('data-option'));
+                selectedPlace = options[optionIndex];
+                
+                // Transition to calendar screen
+                optionsScreen.classList.remove('active');
+                setTimeout(() => {
+                    calendarScreen.classList.add('active');
+                }, 500);
+            });
+        });
+
+        // Handle calendar date selection
+        const dateBoxes = document.querySelectorAll('.date-box.selectable');
+        dateBoxes.forEach((box) => {
+            box.addEventListener('click', () => {
+                selectedDate = box.getAttribute('data-date');
+                
+                // Mark as selected
+                dateBoxes.forEach(b => b.classList.remove('selected'));
+                box.classList.add('selected');
+                
+                // Transition to celebration screen after a short delay
+                setTimeout(() => {
+                    calendarScreen.classList.remove('active');
+                    setTimeout(() => {
+                        celebrationScreen.classList.add('active');
+                        
+                        // Then to goodbye screen
+                        setTimeout(() => {
+                            celebrationScreen.classList.remove('active');
+                            setTimeout(() => {
+                                goodbyeScreen.classList.add('active');
+                            }, 500);
+                        }, 2000);
+                    }, 500);
+                }, 500);
+            });
+        });
+    </script>
+</body>
+</html>
